@@ -1,0 +1,11 @@
+{
+  "port": 8080,
+  "proxyId": "proxy-production-01",
+  "lbUrl": "ws://localhost:9000",
+  "behaviorConfigPath": "behaviors.config.json",
+  "cacheDir": "files",
+  "dbPath": "db.sqlite",
+  "logLevel": "info",
+  "maxConcurrentRequests": 100,
+  "requestTimeout": 30000
+}

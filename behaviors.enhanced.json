@@ -1,0 +1,58 @@
+[
+    {
+        "name": "Games CDN",
+        "category": "GAMES",
+        "pathPattern": "/games/*",
+        "origin": "https://games-cdn.example.com",
+        "strategy": "cache-first",
+        "ttlMs": 86400000,
+        "cacheKeyMode": "ignore-query",
+        "setHeaders": {
+            "Cache-Control": "public, max-age=86400",
+            "X-CDN-Cache": "HIT"
+        }
+    },
+    {
+        "name": "ROM Files",
+        "category": "ROMS",
+        "pathPattern": "/roms/*",
+        "origin": "https://roms-storage.example.com",
+        "strategy": "cache-first",
+        "ttlMs": 604800000,
+        "cacheKeyMode": "include-query",
+        "includeQueryParams": [
+            "version",
+            "platform"
+        ],
+        "setHeaders": {
+            "Cache-Control": "public, max-age=604800",
+            "X-Content-Type": "application/octet-stream"
+        }
+    },
+    {
+        "name": "API Endpoints",
+        "category": "HOST",
+        "pathPattern": "/api/*",
+        "origin": "https://api.example.com",
+        "strategy": "network-first",
+        "ttlMs": 300000,
+        "cacheKeyMode": "hash-query",
+        "setHeaders": {
+            "Cache-Control": "public, max-age=300",
+            "X-API-Cache": "MISS"
+        }
+    },
+    {
+        "name": "Static Assets",
+        "category": "HOST",
+        "pathPattern": "/static/*",
+        "origin": "https://cdn.example.com",
+        "strategy": "cache-first",
+        "ttlMs": 2592000000,
+        "cacheKeyMode": "ignore-query",
+        "setHeaders": {
+            "Cache-Control": "public, max-age=2592000",
+            "X-Static-Cache": "HIT"
+        }
+    }
+]

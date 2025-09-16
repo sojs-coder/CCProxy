@@ -1,0 +1,11 @@
+{
+    "port": 9000,
+    "heartbeatInterval": 60000,
+    "staleTimeout": 180000,
+    "gcInterval": 120000,
+    "maxProxies": 100,
+    "requireAuth": false,
+    "corsOrigins": [
+        "*"
+    ]
+}

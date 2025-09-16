@@ -1,0 +1,30 @@
+[
+    {
+        "name": "GamesBehavior",
+        "category": "GAMES",
+        "pathPattern": "/games/*",
+        "origin": "https://ccgstatic.com",
+        "strategy": "cache-first",
+        "cacheKeyMode": "hash-query",
+        "setHeaders": {
+            "Access-Control-Allow-Origin": "*",
+            "X-Content-Source": "games-origin"
+        }
+    },
+    {
+        "name": "RomsBehavior",
+        "category": "ROMS",
+        "pathPattern": "/roms/*",
+        "origin": "https://ccgstatic.com",
+        "strategy": "cache-first",
+        "cacheKeyMode": "hash-query"
+    },
+    {
+        "name": "SiteRoot",
+        "category": "HOST",
+        "pathPattern": "/*",
+        "origin": "https://ccported.github.io",
+        "strategy": "cache-first",
+        "cacheKeyMode": "hash-query"
+    }
+]
