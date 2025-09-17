@@ -92,7 +92,25 @@ async function main() {
         });
 
         // Initialize LB client
-        const lbClient = new LBClient(config.lbUrl, config.proxyId!, `http://localhost:${config.port}`, behaviors);
+        // Get public IP address dynamically
+        const getPublicIp = async (): Promise<string> => {
+            try {
+                const res = await fetch('https://api.ipify.org?format=json');
+                const data = await res.json() as { ip: string };
+                return data.ip;
+            } catch (e) {
+                proxyLogger.warn('Failed to fetch public IP, defaulting to localhost', { error: (e as Error).message });
+                return '127.0.0.1';
+            }
+        };
+
+        const publicIp = await getPublicIp();
+        const lbClient = new LBClient(
+            config.lbUrl,
+            config.proxyId!,
+            `http://${publicIp}:${config.port}`,
+            behaviors
+        );
 
         // Start server
         server.listen(config.port, () => {

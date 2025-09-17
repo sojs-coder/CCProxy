@@ -20,11 +20,11 @@ export class ProxyFetcher {
             // Ensure the directory exists
             await this.cacheManager.ensureDirectoryExists(localFilePath);
 
-            // Fetch the file from remote server
-            await this.downloadFile(requestPath, localFilePath);
+            // Fetch the file from remote server and get status code
+            const statusCode = await this.downloadFile(requestPath, localFilePath);
 
-            // Update cache record
-            await this.cacheManager.updateCacheRecord(requestPath);
+            // Update cache record with status code
+            await this.cacheManager.updateCacheRecord(requestPath, statusCode);
 
             console.log(`Cached file: ${requestPath}`);
             return localFilePath;
@@ -34,22 +34,31 @@ export class ProxyFetcher {
         }
     }
 
-    private async downloadFile(requestPath: string, localFilePath: string): Promise<void> {
+    private async downloadFile(requestPath: string, localFilePath: string): Promise<number> {
         return new Promise((resolve, reject) => {
             const targetUrl = new URL(requestPath, this.targetHost);
             const protocol = targetUrl.protocol === 'https:' ? https : http;
 
             const request = protocol.get(targetUrl, (response) => {
-                if (response.statusCode !== 200) {
-                    // For 404s, create an empty file to avoid repeated requests
-                    if (response.statusCode === 404) {
+                const statusCode = response.statusCode || 500;
+                
+                if (statusCode !== 200) {
+                    // For 404s and other errors, create a file with error content
+                    if (statusCode === 404) {
                         const errorContent = `404 - Not Found: ${requestPath}`;
                         fs.writeFile(localFilePath, errorContent, 'utf8')
-                            .then(() => resolve())
+                            .then(() => resolve(statusCode))
+                            .catch(reject);
+                        return;
+                    } else if (statusCode >= 400) {
+                        // For other 4xx/5xx errors, create error content and cache the status
+                        const errorContent = `${statusCode} - ${response.statusMessage || 'Error'}: ${requestPath}`;
+                        fs.writeFile(localFilePath, errorContent, 'utf8')
+                            .then(() => resolve(statusCode))
                             .catch(reject);
                         return;
                     }
-                    reject(new Error(`HTTP ${response.statusCode}: ${response.statusMessage}`));
+                    reject(new Error(`HTTP ${statusCode}: ${response.statusMessage}`));
                     return;
                 }
 
@@ -58,7 +67,7 @@ export class ProxyFetcher {
 
                 writeStream.on('finish', () => {
                     writeStream.close();
-                    resolve();
+                    resolve(statusCode);
                 });
 
                 writeStream.on('error', (err) => {

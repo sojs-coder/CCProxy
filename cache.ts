@@ -1,10 +1,10 @@
-import sqlite3 from 'sqlite3';
+import { Database } from 'bun:sqlite';
 import fs from 'fs-extra';
 import path from 'path';
 import crypto from 'crypto';
 
 export class CacheManager {
-    private db!: sqlite3.Database;
+    private db!: Database;
     private cacheDir: string = path.join(process.cwd(), 'files');
     private dbPath: string = path.join(process.cwd(), 'db.sqlite');
     private oneWeekMs: number = 7 * 24 * 60 * 60 * 1000; // 1 week in milliseconds
@@ -15,17 +15,23 @@ export class CacheManager {
     }
 
     private initializeDatabase(): void {
-        this.db = new sqlite3.Database(this.dbPath);
+        this.db = new Database(this.dbPath);
 
         // Create the cache table if it doesn't exist
-        this.db.serialize(() => {
-            this.db.run(`
-                CREATE TABLE IF NOT EXISTS cache (
-                    path TEXT PRIMARY KEY,
-                    last_updated INTEGER NOT NULL
-                )
-            `);
-        });
+        this.db.run(`
+            CREATE TABLE IF NOT EXISTS cache (
+                path TEXT PRIMARY KEY,
+                last_updated INTEGER NOT NULL,
+                status_code INTEGER DEFAULT 200
+            )
+        `);
+        
+        // Add status_code column if it doesn't exist (for existing databases)
+        try {
+            this.db.run('ALTER TABLE cache ADD COLUMN status_code INTEGER DEFAULT 200');
+        } catch (error) {
+            // Column already exists, ignore error
+        }
     }
 
     private ensureCacheDirectory(): void {
@@ -88,19 +94,13 @@ export class CacheManager {
     }
 
     public async getCacheAge(requestPath: string): Promise<number | null> {
-        return new Promise((resolve, reject) => {
-            this.db.get(
-                'SELECT last_updated FROM cache WHERE path = ?',
-                [requestPath],
-                (err, row: any) => {
-                    if (err) {
-                        reject(err);
-                    } else {
-                        resolve(row ? row.last_updated : null);
-                    }
-                }
-            );
-        });
+        try {
+            const row = this.db.query('SELECT last_updated FROM cache WHERE path = ?').get(requestPath);
+            return row ? (row as any).last_updated : null;
+        } catch (error) {
+            console.error('Error getting cache age:', error);
+            return null;
+        }
     }
 
     public async isFileFresh(requestPath: string): Promise<boolean> {
@@ -111,21 +111,23 @@ export class CacheManager {
         return (now - lastUpdated) < this.oneWeekMs;
     }
 
-    public async updateCacheRecord(requestPath: string): Promise<void> {
-        return new Promise((resolve, reject) => {
+    public async updateCacheRecord(requestPath: string, statusCode: number = 200): Promise<void> {
+        try {
             const now = Date.now();
-            this.db.run(
-                'INSERT OR REPLACE INTO cache (path, last_updated) VALUES (?, ?)',
-                [requestPath, now],
-                (err) => {
-                    if (err) {
-                        reject(err);
-                    } else {
-                        resolve();
-                    }
-                }
-            );
-        });
+            this.db.run('INSERT OR REPLACE INTO cache (path, last_updated, status_code) VALUES (?, ?, ?)', [requestPath, now, statusCode]);
+        } catch (error) {
+            console.error('Error updating cache record:', error);
+        }
+    }
+
+    public async getStatusCode(requestPath: string): Promise<number | null> {
+        try {
+            const result = this.db.prepare('SELECT status_code FROM cache WHERE path = ?').get(requestPath) as { status_code: number } | undefined;
+            return result?.status_code || null;
+        } catch (error) {
+            console.error('Error getting status code:', error);
+            return null;
+        }
     }
 
     public async ensureDirectoryExists(filePath: string): Promise<void> {
@@ -139,19 +141,11 @@ export class CacheManager {
     }
 
     public async updateMetadata(cacheKey: string, timestamp: number, ttlSeconds: number): Promise<void> {
-        return new Promise((resolve, reject) => {
-            this.db.run(
-                'INSERT OR REPLACE INTO cache (path, last_updated) VALUES (?, ?)',
-                [cacheKey, timestamp],
-                (err) => {
-                    if (err) {
-                        reject(err);
-                    } else {
-                        resolve();
-                    }
-                }
-            );
-        });
+        try {
+            this.db.run('INSERT OR REPLACE INTO cache (path, last_updated) VALUES (?, ?)', [cacheKey, timestamp]);
+        } catch (error) {
+            console.error('Error updating cache metadata:', error);
+        }
     }
 
     public close(): void {

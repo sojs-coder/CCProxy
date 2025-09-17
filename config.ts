@@ -27,9 +27,9 @@ export interface LBConfig {
 export class ConfigManager {
     static async loadProxyConfig(configPath?: string): Promise<ProxyConfig> {
         const defaultConfig: ProxyConfig = {
-            port: parseInt(process.env.PROXY_PORT || '8080'),
+            port: parseInt(process.env.PROXY_PORT || '80'),
             proxyId: process.env.PROXY_ID || `proxy-${Date.now()}`,
-            lbUrl: process.env.LB_URL || 'ws://localhost:9000',
+            lbUrl: process.env.LB_URL || 'ws://lb.ccported.click',
             behaviorConfigPath: process.env.BEHAVIOR_CONFIG || 'behaviors.config.json',
             cacheDir: process.env.CACHE_DIR || 'files',
             dbPath: process.env.DB_PATH || 'db.sqlite',
@@ -124,9 +124,9 @@ Options:
   --help, -h          Show this help message
 
 Environment Variables:
-  PROXY_PORT          Proxy server port (default: 8080)
+  PROXY_PORT          Proxy server port (default: 80)
   PROXY_ID            Proxy identifier (default: proxy-<timestamp>)
-  LB_URL              Load balancer WebSocket URL (default: ws://localhost:9000)
+  LB_URL              Load balancer WebSocket URL (default: ws://lb.ccported.click)
   LB_PORT             Load balancer port (default: 9000)
   BEHAVIOR_CONFIG     Behaviors configuration file (default: behaviors.config.json)
   CACHE_DIR           Cache directory (default: files)

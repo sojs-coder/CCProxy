@@ -1,5 +1,5 @@
 import { BehaviorConfig } from '../behavior';
-import sqlite3 from 'sqlite3';
+import { Database } from 'bun:sqlite';
 import { lbLogger } from '../logger';
 
 export interface RegisteredProxy {
@@ -31,7 +31,7 @@ export interface WSMessage {
 
 export class ProxyRegistry {
     private proxies = new Map<string, RegisteredProxy>();
-    private db: sqlite3.Database | null = null;
+    private db: Database | null = null;
     private persistenceEnabled: boolean = false;
 
     constructor(dbPath?: string) {
@@ -42,26 +42,19 @@ export class ProxyRegistry {
 
     private async initializePersistence(dbPath: string): Promise<void> {
         try {
-            this.db = new sqlite3.Database(dbPath);
+            this.db = new Database(dbPath);
             
             // Create proxies table
-            await new Promise<void>((resolve, reject) => {
-                this.db!.serialize(() => {
-                    this.db!.run(`
-                        CREATE TABLE IF NOT EXISTS proxies (
-                            id TEXT PRIMARY KEY,
-                            host TEXT NOT NULL,
-                            behaviors TEXT NOT NULL,
-                            last_seen INTEGER NOT NULL,
-                            last_ack INTEGER NOT NULL,
-                            health TEXT
-                        )
-                    `, (err) => {
-                        if (err) reject(err);
-                        else resolve();
-                    });
-                });
-            });
+            this.db.run(`
+                CREATE TABLE IF NOT EXISTS proxies (
+                    id TEXT PRIMARY KEY,
+                    host TEXT NOT NULL,
+                    behaviors TEXT NOT NULL,
+                    last_seen INTEGER NOT NULL,
+                    last_ack INTEGER NOT NULL,
+                    health TEXT
+                )
+            `);
 
             // Load existing proxies from database
             await this.loadPersistedProxies();
@@ -77,42 +70,38 @@ export class ProxyRegistry {
     }
 
     private async loadPersistedProxies(): Promise<void> {
-        return new Promise((resolve, reject) => {
-            this.db!.all('SELECT * FROM proxies', (err, rows: any[]) => {
-                if (err) {
-                    reject(err);
-                    return;
-                }
+        try {
+            const rows = this.db!.query('SELECT * FROM proxies').all();
 
-                for (const row of rows) {
-                    try {
-                        const proxy: RegisteredProxy = {
-                            id: row.id,
-                            host: row.host,
-                            behaviors: JSON.parse(row.behaviors),
-                            lastSeen: row.last_seen,
-                            lastAck: row.last_ack,
-                            health: row.health ? JSON.parse(row.health) : undefined
-                        };
-                        this.proxies.set(proxy.id, proxy);
-                    } catch (parseError) {
-                        lbLogger.warn('Failed to parse persisted proxy data', { 
-                            proxyId: row.id, 
-                            error: parseError 
-                        });
-                    }
+            for (const row of rows) {
+                try {
+                    const proxy: RegisteredProxy = {
+                        id: row.id as string,
+                        host: row.host as string,
+                        behaviors: JSON.parse(row.behaviors as string),
+                        lastSeen: row.last_seen as number,
+                        lastAck: row.last_ack as number,
+                        health: row.health ? JSON.parse(row.health as string) : undefined
+                    };
+                    this.proxies.set(proxy.id, proxy);
+                } catch (parseError) {
+                    lbLogger.warn('Failed to parse persisted proxy data', { 
+                        proxyId: row.id, 
+                        error: parseError 
+                    });
                 }
+            }
 
-                lbLogger.info('Loaded persisted proxies', { count: rows.length });
-                resolve();
-            });
-        });
+            lbLogger.info('Loaded persisted proxies', { count: rows.length });
+        } catch (error) {
+            lbLogger.error('Failed to load persisted proxies', { error });
+        }
     }
 
     private async persistProxy(proxy: RegisteredProxy): Promise<void> {
         if (!this.persistenceEnabled || !this.db) return;
 
-        return new Promise((resolve, reject) => {
+        try {
             this.db!.run(
                 'INSERT OR REPLACE INTO proxies (id, host, behaviors, last_seen, last_ack, health) VALUES (?, ?, ?, ?, ?, ?)',
                 [
@@ -122,32 +111,21 @@ export class ProxyRegistry {
                     proxy.lastSeen,
                     proxy.lastAck,
                     proxy.health ? JSON.stringify(proxy.health) : null
-                ],
-                (err) => {
-                    if (err) {
-                        lbLogger.error('Failed to persist proxy', { proxyId: proxy.id, error: err.message });
-                        reject(err);
-                    } else {
-                        resolve();
-                    }
-                }
+                ]
             );
-        });
+        } catch (error: any) {
+            lbLogger.error('Failed to persist proxy', { proxyId: proxy.id, error: error.message });
+        }
     }
 
     private async removePersistedProxy(id: string): Promise<void> {
         if (!this.persistenceEnabled || !this.db) return;
 
-        return new Promise((resolve, reject) => {
-            this.db!.run('DELETE FROM proxies WHERE id = ?', [id], (err) => {
-                if (err) {
-                    lbLogger.error('Failed to remove persisted proxy', { proxyId: id, error: err.message });
-                    reject(err);
-                } else {
-                    resolve();
-                }
-            });
-        });
+        try {
+            this.db!.run('DELETE FROM proxies WHERE id = ?', [id]);
+        } catch (error: any) {
+            lbLogger.error('Failed to remove persisted proxy', { proxyId: id, error: error.message });
+        }
     }
     
     register(proxy: Omit<RegisteredProxy, 'lastSeen' | 'lastAck'>): RegisteredProxy {

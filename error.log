@@ -1,0 +1,120 @@
+81 |       } catch (e) {
+
+82 |         if (e.code !== "MODULE_NOT_FOUND" && e.code !== "QUALIFIED_PATH_RESOLUTION_FAILED" && !/not find/i.test(e.message)) {
+
+83 |           throw e;
+
+84 |         }
+
+85 |       }
+
+86 |     err = new Error("Could not locate the bindings file. Tried:\n" + tries.map(function(a) {
+
+               ^
+
+error: Could not locate the bindings file. Tried:
+
+ → /app/build/node_sqlite3.node
+
+ → /app/build/Debug/node_sqlite3.node
+
+ → /app/build/Release/node_sqlite3.node
+
+ → /app/out/Debug/node_sqlite3.node
+
+ → /app/Debug/node_sqlite3.node
+
+ → /app/out/Release/node_sqlite3.node
+
+ → /app/Release/node_sqlite3.node
+
+ → /app/build/default/node_sqlite3.node
+
+ → /app/compiled/22.6.0/linux/x64/node_sqlite3.node
+
+ → /app/addon-build/release/install-root/node_sqlite3.node
+
+ → /app/addon-build/debug/install-root/node_sqlite3.node
+
+ → /app/addon-build/default/install-root/node_sqlite3.node
+
+ → /app/lib/binding/node-v127-linux-x64/node_sqlite3.node
+
+      at bindings (/app/dist/index.js:86:11)
+
+      at /app/dist/index.js:178:38
+
+      at /app/dist/index.js:18:47
+
+      at /app/dist/index.js:243:40
+
+      at /app/dist/index.js:18:47
+
+      at /app/dist/index.js:2492:45
+
+note: missing sourcemaps for /app/dist/index.js
+
+note: consider bundling with '--sourcemap' to get unminified traces
+
+
+Bun v1.1.26 (Linux x64 baseline)
+
+81 |       } catch (e) {
+
+82 |         if (e.code !== "MODULE_NOT_FOUND" && e.code !== "QUALIFIED_PATH_RESOLUTION_FAILED" && !/not find/i.test(e.message)) {
+
+83 |           throw e;
+
+84 |         }
+
+85 |       }
+
+86 |     err = new Error("Could not locate the bindings file. Tried:\n" + tries.map(function(a) {
+
+               ^
+
+error: Could not locate the bindings file. Tried:
+
+ → /app/build/node_sqlite3.node
+
+ → /app/build/Debug/node_sqlite3.node
+
+ → /app/build/Release/node_sqlite3.node
+
+ → /app/out/Debug/node_sqlite3.node
+
+ → /app/Debug/node_sqlite3.node
+
+ → /app/out/Release/node_sqlite3.node
+
+ → /app/Release/node_sqlite3.node
+
+ → /app/build/default/node_sqlite3.node
+
+ → /app/compiled/22.6.0/linux/x64/node_sqlite3.node
+
+ → /app/addon-build/release/install-root/node_sqlite3.node
+
+ → /app/addon-build/debug/install-root/node_sqlite3.node
+
+ → /app/addon-build/default/install-root/node_sqlite3.node
+
+ → /app/lib/binding/node-v127-linux-x64/node_sqlite3.node
+
+      at bindings (/app/dist/index.js:86:11)
+
+      at /app/dist/index.js:178:38
+
+      at /app/dist/index.js:18:47
+
+      at /app/dist/index.js:243:40
+
+      at /app/dist/index.js:18:47
+
+      at /app/dist/index.js:2492:45
+
+note: missing sourcemaps for /app/dist/index.js
+
+note: consider bundling with '--sourcemap' to get unminified traces
+
+

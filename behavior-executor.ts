@@ -44,7 +44,7 @@ export class BehaviorExecutor {
                   path: requestPath, 
                   behavior: behavior.name 
                 });
-                await this.serveWithHeaders(localFilePath, res, behavior);
+                await this.serveWithHeaders(localFilePath, res, behavior, cacheKey);
                 return;
             } else {
                 // File is stale, refresh cache
@@ -62,7 +62,7 @@ export class BehaviorExecutor {
         // Fetch from origin and cache
         const fetcher = this.fetcherPool.get(behavior.origin);
         const newFilePath = await fetcher.fetchAndCache(cacheKey);
-        await this.serveWithHeaders(newFilePath, res, behavior);
+        await this.serveWithHeaders(newFilePath, res, behavior, cacheKey);
     }
 
     private async handleNetworkFirst(requestPath: string, res: ServerResponse, behavior: BehaviorConfig): Promise<void> {
@@ -85,7 +85,7 @@ export class BehaviorExecutor {
               strategy: 'network-first' 
             });
             
-            await this.serveWithHeaders(newFilePath, res, behavior);
+            await this.serveWithHeaders(newFilePath, res, behavior, cacheKey);
             
         } catch (error: any) {
             // Network failed, try to serve stale cache
@@ -116,7 +116,7 @@ export class BehaviorExecutor {
                         'X-Cache-Status': 'STALE',
                         'Age': Math.round(cacheAge).toString()
                     };
-                    await this.serveWithHeaders(localFilePath, res, { ...behavior, setHeaders: staleHeaders });
+                    await this.serveWithHeaders(localFilePath, res, { ...behavior, setHeaders: staleHeaders }, cacheKey);
                 } else {
                     // Content too stale, reject
                     cacheLogger.warn(`Stale content too old for ${requestPath}`, {
@@ -154,7 +154,16 @@ export class BehaviorExecutor {
         }
     }
 
-    private async serveWithHeaders(filePath: string, res: ServerResponse, behavior: BehaviorConfig): Promise<void> {
+    private async serveWithHeaders(filePath: string, res: ServerResponse, behavior: BehaviorConfig, cacheKey?: string): Promise<void> {
+        // Get stored status code from cache if available
+        let statusCode = 200;
+        if (cacheKey) {
+            const storedStatusCode = await this.cacheManager.getStatusCode(cacheKey);
+            if (storedStatusCode) {
+                statusCode = storedStatusCode;
+            }
+        }
+        
         // Set custom headers if specified
         if (behavior.setHeaders) {
             Object.entries(behavior.setHeaders).forEach(([key, value]) => {
@@ -165,6 +174,6 @@ export class BehaviorExecutor {
         // Add behavior identification header
         res.setHeader('X-Behavior', behavior.name || behavior.category);
         
-        await FileServer.serveFile(filePath, res);
+        await FileServer.serveFile(filePath, res, statusCode);
     }
 }

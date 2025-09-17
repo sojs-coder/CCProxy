@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  ccproxy-lb:
+    build:
+      context: .
+      dockerfile: Dockerfile.lb
+    container_name: ccproxy-loadbalancer
+    restart: unless-stopped
+    ports:
+      - "9000:9000"  # WebSocket + HTTP API port
+    volumes:
+      # Persist SQLite database
+      - ccproxy-lb-data:/app/data
+      # Custom configuration (optional)
+      - ./lb.config.json:/app/lb.config.json:ro
+      # Logs directory (optional)
+      - ./logs:/app/logs
+    environment:
+      - NODE_ENV=production
+      - LB_PORT=9000
+      - LB_DB_PATH=/app/data/lb-registry.sqlite
+      - LOG_LEVEL=info
+      - LB_HEARTBEAT_INTERVAL=60000
+      - LB_STALE_TIMEOUT=180000
+      - LB_GC_INTERVAL=120000
+      - LB_MAX_PROXIES=100
+      - LB_REQUIRE_AUTH=false
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - ccproxy-network
+
+volumes:
+  ccproxy-lb-data:
+    driver: local
+
+networks:
+  ccproxy-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

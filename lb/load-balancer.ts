@@ -289,7 +289,7 @@ export class LoadBalancer {
     public start(): void {
         this.server.listen(this.config.port, () => {
             lbLogger.info(`Load balancer listening on port ${this.config.port}`);
-            lbLogger.info(`WebSocket endpoint: ws://localhost:${this.config.port}/ws`);
+            lbLogger.info(`WebSocket endpoint: ws://localhost:${this.config.port}`);
             lbLogger.info(`HTTP endpoints:`);
             lbLogger.info(`  GET /servers.txt - Full server manifest`);
             lbLogger.info(`  GET /server/:category - Single server by category`);

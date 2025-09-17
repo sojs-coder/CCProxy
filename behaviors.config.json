@@ -14,7 +14,7 @@
     {
         "name": "RomsBehavior",
         "category": "ROMS",
-        "pathPattern": "/roms/*",
+        "pathPattern": "/romss/*",
         "origin": "https://ccgstatic.com",
         "strategy": "cache-first",
         "cacheKeyMode": "hash-query"

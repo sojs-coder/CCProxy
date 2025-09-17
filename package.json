@@ -24,6 +24,7 @@
     "edge-computing"
   ],
   "dependencies": {
+    "@types/fs-extra": "^11.0.4",
     "@types/node": "^20.0.0",
     "@types/ws": "^8.5.10",
     "fs-extra": "^11.2.0",

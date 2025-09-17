@@ -1,0 +1,48 @@
+{
+  "name": "ccproxy",
+  "version": "2.0.0",
+  "description": "CloudFront-like edge proxy with behavior-based routing and synthetic load balancer",
+  "main": "index.ts",
+  "scripts": {
+    "dev": "bun run index.ts",
+    "dev:lb": "bun run lb/index.ts",
+    "dev:config": "bun run index.ts --config proxy.config.json",
+    "dev:lb-config": "bun run lb/index.ts --lb-config lb.config.json",
+    "build": "bun build index.ts --outdir dist --target bun",
+    "build:lb": "bun build lb/index.ts --outdir dist --target bun",
+    "start": "bun run dist/index.js",
+    "start:lb": "bun run dist/index.js",
+    "test": "bun test",
+    "clean": "rm -rf dist files *.sqlite",
+    "logs": "tail -f *.log"
+  },
+  "keywords": [
+    "proxy",
+    "cdn",
+    "cache",
+    "load-balancer",
+    "edge-computing"
+  ],
+  "dependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^20.0.0",
+    "@types/ws": "^8.5.10",
+    "fs-extra": "^11.2.0",
+    "http-proxy": "^1.18.1",
+    "ws": "^8.16.0"
+  },
+  "devDependencies": {
+    "bun-types": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/example/ccproxy.git"
+  },
+  "license": "MIT"
+}

@@ -25,12 +25,12 @@ export class FileServer {
         return mimeTypes[ext] || 'application/octet-stream';
     }
 
-    public static async serveFile(filePath: string, res: ServerResponse): Promise<void> {
+    public static async serveFile(filePath: string, res: ServerResponse, statusCode: number = 200): Promise<void> {
         try {
             const stats = await fs.stat(filePath);
             const mimeType = this.getMimeType(filePath);
 
-            res.writeHead(200, {
+            res.writeHead(statusCode, {
                 'Content-Type': mimeType,
                 'Content-Length': stats.size,
                 'Cache-Control': 'public, max-age=3600', // 1 hour cache

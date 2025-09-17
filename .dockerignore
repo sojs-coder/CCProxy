@@ -1,0 +1,48 @@
+# Ignore development and build artifacts
+node_modules
+dist/
+*.log
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Ignore development files
+.git
+.gitignore
+.env
+.env.local
+.env.*.local
+
+# Ignore test and cache files
+test-cache.js
+files/
+cache/
+logs/
+
+# Ignore documentation and markdown (except README.docker.md)
+*.md
+!README.docker.md
+plan*.md
+DEPLOYMENT.md
+
+# Ignore IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore Docker files (to avoid recursion)
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Ignore backup and temp files
+*.bak
+*.tmp
+*.temp

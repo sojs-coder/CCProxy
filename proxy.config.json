@@ -1,7 +1,7 @@
 {
-  "port": 8080,
+  "port": 80,
   "proxyId": "proxy-production-01",
-  "lbUrl": "ws://localhost:9000",
+  "lbUrl": "ws://lb.ccported.click",
   "behaviorConfigPath": "behaviors.config.json",
   "cacheDir": "files",
   "dbPath": "db.sqlite",

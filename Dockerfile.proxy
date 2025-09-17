@@ -1,0 +1,43 @@
+# Simple Dockerfile for CCProxy Server
+FROM oven/bun:1.1.26-alpine
+
+# Install curl for health checks
+RUN apk add --no-cache curl
+
+# Create non-root user for security
+RUN addgroup -g 1001 -S ccproxy && \
+    adduser -S ccproxy -u 1001 -G ccproxy
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files (use Docker version without sqlite3)
+COPY package.docker.json ./package.json
+COPY bun.lock ./
+
+# Install dependencies
+RUN bun install --production
+
+# Copy source code
+COPY . .
+
+# Create directories for data persistence
+RUN mkdir -p /app/files /app/logs
+
+# Note: Running as root to allow binding to port 80 in ECS Fargate
+# The container is isolated in Fargate so this is acceptable
+
+# Expose the proxy port
+EXPOSE 80
+
+# Environment variables with defaults
+ENV NODE_ENV=production
+ENV PROXY_PORT=80
+ENV LB_URL=ws://lb.ccported.click
+ENV CACHE_DIR=/app/files
+ENV DB_PATH=/app/db.sqlite
+ENV LOG_LEVEL=info
+ENV BEHAVIOR_CONFIG=behaviors.config.json
+
+# Start the proxy server directly with Bun (no build step needed)
+CMD ["bun", "run", "index.ts"]
