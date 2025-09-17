@@ -17,7 +17,11 @@
         "pathPattern": "/romss/*",
         "origin": "https://ccgstatic.com",
         "strategy": "cache-first",
-        "cacheKeyMode": "hash-query"
+        "cacheKeyMode": "hash-query",
+        "setHeaders": {
+            "Access-Control-Allow-Origin": "*",
+            "X-Content-Source": "games-origin"
+        }
     },
     {
         "name": "SiteRoot",
@@ -25,6 +29,10 @@
         "pathPattern": "/*",
         "origin": "https://ccported.github.io",
         "strategy": "cache-first",
-        "cacheKeyMode": "hash-query"
+        "cacheKeyMode": "hash-query",
+        "setHeaders": {
+            "Access-Control-Allow-Origin": "*",
+            "X-Content-Source": "games-origin"
+        }
     }
 ]
